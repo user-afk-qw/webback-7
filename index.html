@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Аудит безопасности - Отчет по заданию 7</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 18px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #27ae60;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-top: 15px;
+        }
+
+        /* Информация о студенте */
+        .student-info {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .student-info div {
+            font-size: 16px;
+        }
+
+        .student-info strong {
+            color: #667eea;
+        }
+
+        /* Секции */
+        .section {
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .section-header {
+            background: #667eea;
+            color: white;
+            padding: 15px 25px;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .section-header i {
+            margin-right: 10px;
+        }
+
+        .section-content {
+            padding: 25px;
+        }
+
+        /* Таблицы */
+        .vuln-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        .vuln-table th,
+        .vuln-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+            vertical-align: top;
+        }
+
+        .vuln-table th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        .vuln-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .vuln-table tr:hover {
+            background: #f0f2f5;
+        }
+
+        /* Код */
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            margin: 15px 0;
+        }
+
+        .code-block pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        /* Бейджи */
+        .severity-critical {
+            background: #dc3545;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .severity-high {
+            background: #fd7e14;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+        }
+
+        .severity-medium {
+            background: #ffc107;
+            color: #333;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+        }
+
+        .severity-low {
+            background: #28a745;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+        }
+
+        .fixed {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .before {
+            color: #dc3545;
+            font-weight: 600;
+        }
+
+        .tip {
+            background: #e8f4fd;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .tip strong {
+            color: #2196F3;
+        }
+
+        hr {
+            margin: 20px 0;
+            border: none;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .student-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .vuln-table th,
+            .vuln-table td {
+                padding: 8px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+  
+
+  
+
+        <!-- Введение -->
+        <div class="section">
+            <div class="section-header">
+                <i class="fas fa-info-circle"></i> Введение
+            </div>
+            <div class="section-content">
+                <p>В рамках задания №7 был проведен аудит безопасности веб-приложения "Анкета разработчика". 
+                Были выявлены следующие типы уязвимостей, характерные для веб-приложений:</p>
+                <ul style="margin-left: 30px; margin-top: 15px;">
+                    <li><strong>XSS</strong> (Cross-Site Scripting) - межсайтовый скриптинг</li>
+                    <li><strong>SQL Injection</strong> - внедрение SQL-кода</li>
+                    <li><strong>CSRF</strong> (Cross-Site Request Forgery) - подделка межсайтовых запросов</li>
+                    <li><strong>Information Disclosure</strong> - утечка информации</li>
+                    <li><strong>Include уязвимости</strong> - небезопасное подключение файлов</li>
+                    <li><strong>Upload уязвимости</strong> - загрузка вредоносных файлов</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 1. XSS -->
+        <div class="section">
+            <div class="section-header">
+                <i class="fas fa-code"></i> 1. XSS (Cross-Site Scripting) - Межсайтовый скриптинг
+            </div>
+            <div class="section-content">
+                <table class="vuln-table">
+                    <tr>
+                        <th style="width: 15%">Уровень</th>
+                        <td><span class="severity-critical">КРИТИЧЕСКИЙ</span></td>
+                    </tr>
+                    <tr>
+                        <th>Описание</th>
+                        <td>Злоумышленник может внедрить вредоносный JavaScript-код в поля формы (ФИО, биография и т.д.). 
+                        При просмотре данных этот код выполнится в браузере других пользователей, что может привести к краже 
+                        cookies, сессий, перенаправлению на фишинговые сайты.</td>
+                    </tr>
+                    <tr>
+                        <th>Было (уязвимо)</th>
+                        <td class="before">
+                            <div class="code-block"><pre>&lt;?= $values['fio'] ?&gt;</pre></div>
+                            <p>При вводе <code>&lt;script&gt;alert('XSS')&lt;/script&gt;</code> код выполнялся в браузере.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Стало (исправлено)</th>
+                        <td class="fixed">
+                            <div class="code-block"><pre>&lt;?= htmlspecialchars($values['fio'] ?? '', ENT_QUOTES, 'UTF-8') ?&gt;
+
+// Функция безопасного вывода
+function h($string) {
+    return htmlspecialchars($string ?? '', ENT_QUOTES, 'UTF-8');
+}
+echo h($values['fio']);</pre></div>
+                            <p>Теперь все специальные символы ( &lt; &gt; " ' & ) преобразуются в HTML-сущности, 
+                            что делает внедрение кода невозможным.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Зачем это нужно</th>
+                        <td>Защита от кражи данных пользователей, перехвата сессий, подмены содержимого страниц.</td>
+                    </tr>
+                </table>
+                <div class="tip">
+                    <strong>📌 Важно:</strong> При выводе любых данных, полученных от пользователя или из БД, 
+                    необходимо использовать экранирование через htmlspecialchars().
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. SQL Injection -->
+        <div class="section">
+            <div class="section-header">
+                <i class="fas fa-database"></i> 2. SQL Injection - Внедрение SQL-кода
+            </div>
+            <div class="section-content">
+                <table class="vuln-table">
+                    <tr>
+                        <th style="width: 15%">Уровень</th>
+                        <td><span class="severity-critical">КРИТИЧЕСКИЙ</span></td>
+                    </tr>
+                    <tr>
+                        <th>Описание</th>
+                        <td>Злоумышленник может внедрить SQL-код в параметры запросов, что позволит 
+                        просмотреть, изменить или удалить данные в базе данных, а в некоторых случаях 
+                        получить доступ к серверу.</td>
+                    </tr>
+                    <tr>
+                        <th>Было (уязвимо)</th>
+                        <td class="before">
+                            <div class="code-block"><pre>// Прямая подстановка (уязвимо!)
+$db->query("SELECT * FROM users WHERE login = '$login'");</pre></div>
+                            <p>При вводе <code>' OR '1'='1</code> можно получить доступ ко всем пользователям.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Стало (исправлено)</th>
+                        <td class="fixed">
+                            <div class="code-block"><pre>// Использование подготовленных запросов (Prepared Statements)
+$stmt = $db->prepare("SELECT * FROM users WHERE login = ?");
+$stmt->execute([$login]);</pre></div>
+                            <p>Все параметры отделены от SQL-кода, внедрение становится невозможным.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Зачем это нужно</th>
+                        <td>Защита от кражи, изменения и удаления данных из БД. Предотвращение компрометации всей системы.</td>
+                    </tr>
+                </table>
+                <div class="tip">
+                    <strong>📌 Важно:</strong> Всегда используйте подготовленные запросы (PDO Prepared Statements) 
+                    для работы с БД. Никогда не подставляйте переменные напрямую в SQL-запросы.
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. CSRF -->
+        <div class="section">
+            <div class="section-header">
+                <i class="fas fa-shield-alt"></i> 3. CSRF - Подделка межсайтовых запросов
+            </div>
+            <div class="section-content">
+                <table class="vuln-table">
+                    <tr>
+                        <th style="width: 15%">Уровень</th>
+                        <td><span class="severity-high">ВЫСОКИЙ</span></td>
+                    </tr>
+                    <tr>
+                        <th>Описание</th>
+                        <td>Злоумышленник может заставить авторизованного пользователя выполнить 
+                        действие на сайте без его ведома (изменить данные, удалить аккаунт, отправить форму).</td>
+                    </tr>
+                    <tr>
+                        <th>Было (уязвимо)</th>
+                        <td class="before">
+                            <div class="code-block"><pre>&lt;form method="POST" action="profile.php"&gt;
+    &lt;input name="email"&gt;
+&lt;/form&gt;</pre></div>
+                            <p>Отсутствовала проверка источника запроса.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Стало (исправлено)</th>
+                        <td class="fixed">
+                            <div class="code-block"><pre>&lt;?php
+// Генерация CSRF-токена
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+?&gt;
+&lt;input type="hidden" name="csrf_token" value="&lt;?= $_SESSION['csrf_token'] ?&gt;"&gt;
+
+&lt;?php
+// Проверка CSRF-токена
+if ($_POST['csrf_token'] !== $_SESSION['csrf_token']) {
+    die('CSRF атака обнаружена!');
+}
+?&gt;</pre></div>
+                            <p>Каждая форма имеет уникальный токен, который проверяется на сервере.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Зачем это нужно</th>
+                        <td>Защита от выполнения действий от имени пользователя без его согласия.</td>
+                    </tr>
+                </table>
+                <div class="tip">
+                    <strong>📌 Важно:</strong> Для всех форм, изменяющих данные (POST, PUT, DELETE), 
+                    обязательно используйте CSRF-токены.
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Information Disclosure -->
+        <div class="section">
+            <div class="section-header">
+                <i class="fas fa-eye-slash"></i> 4. Information Disclosure - Утечка информации
+            </div>
+            <div class="section-content">
+                <table class="vuln-table">
+                    <tr>
+                        <th style="width: 15%">Уровень</th>
+                        <td><span class="severity-medium">СРЕДНИЙ</span></td>
+                    </tr>
+                    <tr>
+                        <th>Описание</th>
+                        <td>При возникновении ошибок PHP выводит на экран подробную информацию: 
+                        пути к файлам, структуру БД, версии ПО. Это помогает злоумышленнику в подготовке атаки.</td>
+                    </tr>
+                    <tr>
+                        <th>Было (уязвимо)</th>
+                        <td class="before">
+                            <div class="code-block"><pre>// Вывод ошибок на экран
+ini_set('display_errors', 1);</pre></div>
+                            <p>При ошибке показывался полный стек вызовов и пути к файлам.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Стало (исправлено)</th>
+                        <td class="fixed">
+                            <div class="code-block"><pre>// В production
+ini_set('display_errors', 0);
+ini_set('log_errors', 1);
+error_reporting(E_ALL);
+
+// .htaccess
+ServerSignature Off
+ServerTokens Prod
+Options -Indexes</pre></div>
+                            <p>Ошибки логируются в файл, пользователь видит только общее сообщение.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Зачем это нужно</th>
+                        <td>Скрытие внутренней структуры приложения от потенциального злоумышленника.</td>
+                    </tr>
+                </table>
+                <div class="tip">
+                    <strong>📌 Важно:</strong> На production-сервере всегда отключайте display_errors 
+                    и включайте логирование в файл.
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Include уязвимости -->
+        <div class="section">
+            <div class="section-header">
+                <i class="fas fa-folder-open"></i> 5. Include уязвимости (LFI/RFI)
+            </div>
+            <div class="section-content">
+                <table class="vuln-table">
+                    <tr>
+                        <th style="width: 15%">Уровень</th>
+                        <td><span class="severity-high">ВЫСОКИЙ</span></td>
+                    </tr>
+                    <tr>
+                        <th>Описание</th>
+                        <td>Злоумышленник может подключить произвольный файл через параметры URL 
+                        (например, <code>?page=../../../etc/passwd</code>), что приведет к чтению 
+                        конфиденциальных файлов или выполнению вредоносного кода.</td>
+                    </tr>
+                    <tr>
+                        <th>Было (уязвимо)</th>
+                        <td class="before">
+                            <div class="code-block"><pre>include($_GET['page'] . '.php');</pre></div>
+                            <p>Злоумышленник мог передать любой путь к файлу.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Стало (исправлено)</th>
+                        <td class="fixed">
+                            <div class="code-block"><pre>// Белый список разрешенных файлов
+$allowedFiles = ['form', 'profile', 'admin'];
+$file = basename($_GET['page'] ?? '');
+if (in_array($file, $allowedFiles)) {
+    include __DIR__ . '/modules/' . $file . '.php';
+} else {
+    die('Недопустимый файл');
+}</pre></div>
+                            <p>Используется белый список файлов и абсолютные пути.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Зачем это нужно</th>
+                        <td>Предотвращение чтения/выполнения произвольных файлов на сервере.</td>
+                    </tr>
+                </table>
+                <div class="tip">
+                    <strong>📌 Важно:</strong> Всегда используйте белый список разрешенных файлов и функцию basename() 
+                    для очистки путей.
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. Upload уязвимости -->
+        <div class="section">
+            <div class="section-header">
+                <i class="fas fa-upload"></i> 6. Upload уязвимости - Загрузка файлов
+            </div>
+            <div class="section-content">
+                <table class="vuln-table">
+                    <tr>
+                        <th style="width: 15%">Уровень</th>
+                        <td><span class="severity-critical">КРИТИЧЕСКИЙ</span></td>
+                    </tr>
+                    <tr>
+                        <th>Описание</th>
+                        <td>Злоумышленник может загрузить вредоносный файл (PHP-скрипт, EXE) на сервер 
+                        и затем выполнить его, получив полный контроль над системой.</td>
+                    </tr>
+                    <tr>
+                        <th>Было (уязвимо)</th>
+                        <td class="before">
+                            <div class="code-block"><pre>move_uploaded_file($_FILES['file']['tmp_name'], 
+    '/uploads/' . $_FILES['file']['name']);</pre></div>
+                            <p>Нет проверки типа файла, можно загрузить shell.php.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Стало (исправлено)</th>
+                        <td class="fixed">
+                            <div class="code-block"><pre>function secureUpload($file) {
+    $allowedTypes = ['image/jpeg', 'image/png', 'application/pdf'];
+    $maxSize = 5 * 1024 * 1024; // 5MB
+    
+    if (!in_array($file['type'], $allowedTypes)) return false;
+    if ($file['size'] > $maxSize) return false;
+    
+    // Генерация безопасного имени
+    $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
+    $newName = bin2hex(random_bytes(16)) . '.' . $ext;
+    
+    return $newName;
+}</pre></div>
+                            <p>Проверка MIME-типа, размера, генерация безопасного имени.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Зачем это нужно</th>
+                        <td>Предотвращение загрузки и выполнения вредоносных файлов на сервере.</td>
+                    </tr>
+                </table>
+                <div class="tip">
+                    <strong>📌 Важно:</strong> Всегда проверяйте MIME-тип, размер файла и генерируйте 
+                    безопасное имя (не доверяйте имени файла от пользователя).
+                </div>
+            </div>
+        </div>
+
+        <!-- Дополнительные меры -->
+        <div class="section">
+            <div class="section-header">
+                <i class="fas fa-lock"></i> Дополнительные меры безопасности
+            </div>
+            <div class="section-content">
+                <table class="vuln-table">
+                    <thead>
+                        <tr><th>Мера</th><th>Описание</th><th>Реализация</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Хэширование паролей</strong> Jetd
+                            <td>Пароли не хранятся в открытом виде</td>
+                            <td><code>password_hash()</code> и <code>password_verify()</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>HTTPS</strong> Jetd
+                            <td>Шифрование трафика между клиентом и сервером</td>
+                            <td>Настройка SSL-сертификата</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Заголовки безопасности</strong> Jetd
+                            <td>Защита от XSS, кликджекинга, MIME-сниффинга</td>
+                            <td><code>X-XSS-Protection</code>, <code>X-Frame-Options</code>, <code>X-Content-Type-Options</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Session Management</strong> Jetd
+                            <td>Безопасное управление сессиями</td>
+                            <td><code>session_regenerate_id()</code>, ограничение времени жизни</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Вывод -->
+        <div class="section">
+            <div class="section-header">
+                <i class="fas fa-check-circle"></i> Заключение
+            </div>
+            <div class="section-content">
+                <p>В результате проведенного аудита и последующих исправлений были устранены все выявленные уязвимости:</p>
+                <ul style="margin-left: 30px; margin-top: 15px;">
+                    <li>✅ XSS - добавлено экранирование вывода (<code>htmlspecialchars()</code>)</li>
+                    <li>✅ SQL Injection - везде используются подготовленные запросы (PDO)</li>
+                    <li>✅ CSRF - добавлены токены для всех форм</li>
+                    <li>✅ Information Disclosure - отключен вывод ошибок, настроен .htaccess</li>
+                    <li>✅ Include - белый список файлов, безопасные пути</li>
+                    <li>✅ Upload - проверка MIME-типов, безопасные имена</li>
+                </ul>
+                <p style="margin-top: 20px;"><strong>Вывод:</strong> Приведение соответствует базовым стандартам безопасности веб-приложений (OWASP Top 10). 
+                Рекомендуется регулярно проводить аудит безопасности и обновлять компоненты системы.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
